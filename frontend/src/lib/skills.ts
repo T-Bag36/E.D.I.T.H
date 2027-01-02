@@ -1,6 +1,6 @@
 /**
  * What the phone knows without the PC: weather, news, the web, and what you asked it to remember.
- * The facts are looked up first and handed to the AI with your question, so any AI can use them, Gemma too.
+ * The facts are looked up first and handed to the AI with your question, so any AI can use them, Edith brain too.
  */
 import { invoke } from '@tauri-apps/api/core';
 

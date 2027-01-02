@@ -95,7 +95,7 @@ export function ChatBar(p: {
 
 export function PhoneHud(p: Parameters<typeof ChatBar>[0] & {
   phase: Phase;
-  local: boolean; // Gemma, on this phone, is answering
+  local: boolean; // Edith brain, on this phone, is answering
   log: Line[];
   heard: string;
   callMe: string;

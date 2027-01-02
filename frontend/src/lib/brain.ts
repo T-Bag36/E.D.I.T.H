@@ -1,6 +1,6 @@
 /**
  * What answers when the phone works without the PC: cloud keys, free and paid (yours, or
- * the PC's, copied when you link), and Google's Gemma running on the phone itself.
+ * the PC's, copied when you link), and Qwen running on the phone itself.
  * One that fails hands over to the next, which on the PC is OmniRoute's job.
  */
 import { Channel, invoke } from '@tauri-apps/api/core';
@@ -15,7 +15,7 @@ export type Provider = 'nvidia' | 'openrouter' | 'google' | 'claude' | 'openai';
 export type Paid = 'claude' | 'openai' | 'other';
 export const FREE: Provider[] = ['nvidia', 'openrouter', 'google'];
 export type AiKeys = VaultPcKeys;
-export type Route = { name: string; url: string; key: string; body: Record<string, unknown> } | { name: 'Gemma' };
+export type Route = { name: string; url: string; key: string; body: Record<string, unknown> } | { name: 'Edith brain' };
 
 // Checked 2026-12-21. The free ones are tried in this order. `sees`: the ones for pictures.
 // reasoning_effort none: answer now instead of thinking silently first.
@@ -141,7 +141,7 @@ export function routes(link: PhoneLink, pc: AiKeys, messages: Msg[], image: stri
     if (key) for (const model of models) add(CLOUDS[p].name, { base: CLOUDS[p].base, key, model }, CLOUDS[p].more);
   }
   if (!gemma) return cloud;
-  return link.gemmaFirst ? [{ name: 'Gemma' }, ...cloud] : [...cloud, { name: 'Gemma' }];
+  return link.gemmaFirst ? [{ name: 'Edith brain' }, ...cloud] : [...cloud, { name: 'Edith brain' }];
 }
 
 // --------------------------------------------------------------------- asking
@@ -209,7 +209,7 @@ async function* web(url: string, key: string, body: string, signal: AbortSignal)
   }
 }
 
-/** Gemma's request: the rules, the talk so far (its memory is small: the last 8 lines), the question. */
+/** Edith brain's request: the rules, the talk so far (its memory is small: the last 8 lines), the question. */
 export function gemmaArgs(messages: Msg[], image: string | null) {
   const talk = messages.filter((m) => m.role !== 'system');
   return {
@@ -275,7 +275,7 @@ export async function tryKey(link: PhoneLink, p: Provider, key: string): Promise
 export type GemmaState = { state: 'none' | 'loading' | 'waiting' | 'checking' | 'ready' | 'failed'; done: number; lowMemory: boolean };
 export const gemmaState = (): Promise<GemmaState> =>
   invoke<GemmaState>('plugin:ultronbrain|gemmastatus').catch(() => ({ state: 'none', done: 0, lowMemory: false }) as GemmaState);
-/** Load Gemma before you ask, when it is the one that will answer. */
+/** Load Edith brain before you ask, when it is the one that will answer. */
 export async function warmGemma(link: PhoneLink): Promise<void> {
   const g = await gemmaState();
   if (g.state !== 'ready' || g.lowMemory) return;

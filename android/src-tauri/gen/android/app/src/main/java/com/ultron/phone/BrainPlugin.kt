@@ -140,7 +140,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
     // ---------------------------------------------------------------- gemma
     private val prefs = activity.getSharedPreferences("gemma", Context.MODE_PRIVATE)
     private val downloads = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-    private val model get() = File(activity.getExternalFilesDir(null), "gemma.litertlm")
+    private val model get() = File(activity.getExternalFilesDir(null), "qwen.litertlm")
     /** Android may save it as gemma-1.part, after a restart for example: clear them all, or 2.5 GB stays behind. */
     private fun clearParts() = activity.getExternalFilesDir(null)?.listFiles { f -> f.name.endsWith(".part") }?.forEach { it.delete() }
     private val lock = Any()
@@ -159,7 +159,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
     private fun engine(): Engine {
         engine?.let { return it }
         fun start(b: Backend) = Engine(
-            EngineConfig(model.path, b, visionBackend = b, maxNumTokens = 4096, cacheDir = activity.cacheDir.path)
+            EngineConfig(model.path, b, maxNumTokens = 4096, cacheDir = activity.cacheDir.path)
         ).also { it.initialize() }
         if (prefs.getInt(GPU_STRIKES, 0) < 2) {
             strike()
@@ -183,7 +183,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun gemma(invoke: Invoke) {
         val args = invoke.parseArgs(GemmaArgs::class.java)
-        if (!model.exists()) return invoke.reject("Gemma is not on this phone yet")
+        if (!model.exists()) return invoke.reject("Edith brain is not on this phone yet")
         work.execute {
             var stopped = false
             var spoke = false
@@ -191,7 +191,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
             try {
                 fun reply() = synchronized(lock) {
                     val chat = ConversationConfig(
-                        systemInstruction = Contents.of(args.system),
+                        systemInstruction = Contents.of(args.system + "\n/no_think"),
                         initialMessages = args.turns.map { if (it.role == "assistant") Message.model(it.text) else Message.user(it.text) },
                         samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.6),
                     )
@@ -199,7 +199,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
                         stopNow = { stopped = true; c.cancelProcess() }
                         if (stopped) throw InterruptedException()
                         val ask = buildList {
-                            if (args.image.isNotEmpty()) add(Content.ImageBytes(Base64.decode(args.image, Base64.DEFAULT)))
+                            // this brain reads text only
                             add(Content.Text(args.ask))
                         }
                         if (onGpu) strike()
@@ -207,7 +207,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
                             c.sendMessageAsync(Contents.of(ask)).collect {
                                 if (!spoke && onGpu) clearStrikes()
                                 spoke = true
-                                text(args.onData, it.toString())
+                                text(args.onData, it.toString().replace("<think>", "").replace("</think>", ""))
                             }
                         }
                         stopNow = {}
@@ -218,7 +218,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
                 } catch (e: Throwable) {
                     if (stopped || spoke || !onGpu) throw e
                     // The graphics chip loaded it but can't run it: once more, on the processor.
-                    Log.w("Ultron", "Gemma on the graphics chip", e)
+                    Log.w("Ultron", "Edith brain on the graphics chip", e)
                     synchronized(lock) { noGpu(); engine?.close(); engine = null }
                     reply()
                 }
@@ -227,7 +227,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
             } catch (e: Throwable) {
                 if (stopped && onGpu) clearStrikes() // you stopped it, it didn't crash
                 Log.w("Ultron", "Gemma", e) // the engine's own words help nobody on screen
-                invoke.reject(if (stopped) "Stopped" else "Gemma couldn’t run on this phone. Close other apps and try again, or add a free AI key.")
+                invoke.reject(if (stopped) "Stopped" else "Edith brain couldn’t run on this phone. Close other apps and try again, or add a free AI key.")
             }
         }
     }
@@ -237,9 +237,9 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         val dir = activity.getExternalFilesDir(null) ?: return invoke.reject("This phone has no storage for it")
         downloads.remove(prefs.getLong(ID, -1))
         clearParts()
-        if (dir.usableSpace < SIZE + 500_000_000) return invoke.reject("Gemma needs 3 GB of free space. Clear some and try again.")
+        if (dir.usableSpace < SIZE + 500_000_000) return invoke.reject("Edith brain needs 1 GB of free space. Clear some and try again.")
         val r = DownloadManager.Request(Uri.parse(MODEL_URL))
-            .setTitle("Gemma for Ultron")
+            .setTitle("Edith brain for Ultron")
             .setDestinationInExternalFilesDir(activity, null, "gemma.part")
             .setAllowedOverMetered(false) // 2.5 GB: not on mobile data
         prefs.edit().putLong(ID, downloads.enqueue(r)).remove(GPU_STRIKES).remove(FAILED).commit()
@@ -253,7 +253,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         val ram = ActivityManager.MemoryInfo().also {
             (activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(it)
         }.totalMem
-        out.put("lowMemory", ram < 5_500_000_000) // phones sold as "6 GB" report a little less
+        out.put("lowMemory", ram < 3_000_000_000) // phones sold as "6 GB" report a little less
         out.put("done", 0)
         out.put("state", when {
             model.exists() -> "ready"
@@ -454,10 +454,10 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
             "credits" to "https://github.com/codeWithNitish01/OpenUltron/blob/main/android/CREDITS.md",
             "instagram" to "https://www.instagram.com/mrashwathama",
         )
-        // Gemma 4 E2B (Apache 2.0), text and pictures, pinned to one published version.
-        const val MODEL_URL = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm"
-        const val SIZE = 2_481_831_936L
-        const val SHA256 = "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415"
+        // Qwen3 0.6B (Apache 2.0), text only, pinned to one published version.
+        const val MODEL_URL = "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/8d42ab5f1db14cad987fac57aeb17d070f9e180d/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+        const val SIZE = 343_490_560L
+        const val SHA256 = "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0"
         const val ID = "download"
         const val FAILED = "failed"
         const val GPU_STRIKES = "gpu_strikes"

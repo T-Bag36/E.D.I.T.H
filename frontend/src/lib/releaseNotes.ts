@@ -37,7 +37,7 @@ export const NOTES: Notes[] = [
     items: [
       ['Speak Spanish', 'Choose Español in Settings, Voice and language, and Edith listens and answers in Spanish. Say “yes” and “no” in English for now.'],
       ['Opening and holiday hours', 'Ask when a shop or place is open. Edith looks it up on the web.'],
-      ['Gemma download', 'When the download is waiting for Wi-Fi, Edith says so.'],
+      ['Edith brain download', 'When the download is waiting for Wi-Fi, Edith says so.'],
       ['Pilot', 'Edith notices by itself that you switched Pilot on in Android.'],
       ['Clearer errors', 'When an AI provider doesn’t answer, Edith says why.'],
     ],

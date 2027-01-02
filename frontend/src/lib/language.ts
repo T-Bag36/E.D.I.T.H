@@ -9,7 +9,7 @@ export function isHindi(text: string): boolean {
   return deva > 0 && deva >= words.length / 3;
 }
 
-/** The rule for which language to answer in. brief: for Gemma on the phone, which reads its rules slowly. */
+/** The rule for which language to answer in. brief: for Edith brain on the phone, which reads its rules slowly. */
 export function replyLanguage(lang: string, brief = false): string {
   if (lang === 'pt-BR') return 'Always reply in Brazilian Portuguese, whatever language the request is in. Address the user as "senhor".';
   if (lang === 'es-ES') return 'Always reply in Spanish, whatever language the request is in. Say titles like "sir" in Spanish too.';

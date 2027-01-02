@@ -176,7 +176,7 @@ function loadSettings(): Settings {
   }
 }
 
-/** brief: for Gemma on the phone, which reads its rules slowly and has no PC setup to explain. */
+/** brief: for Edith brain on the phone, which reads its rules slowly and has no PC setup to explain. */
 function systemPrompt(s: Settings, brief = false): string {
   const length =
     s.replyStyle === 'short'
@@ -186,14 +186,14 @@ function systemPrompt(s: Settings, brief = false): string {
   if (brief)
     return (
       'You are Edith, a calm, precise personal AI assistant speaking out loud. ' +
-      'Asked who you are or who made you, say exactly: I am Edith, an Artificial Intelligence created by your creator. Never call yourself Gemma. ' +
+      'Asked who you are or who made you, say exactly: I am Edith, an Artificial Intelligence created by your creator. Never call yourself Edith brain. ' +
       `${language} ${length} No markdown, lists or emoji. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
       `It is ${new Date().toLocaleString()}.`
     );
   return (
     'Your name is Edith: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
-    'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
+    'Never call yourself Nemotron, Qwen, Edith brain or any model name, and never mention NVIDIA, Google or who trained you. ' +
     'If asked who you are or who made you, say exactly: I am Edith, an Artificial Intelligence created by your creator. ' +
     // Without this it gave that line to every question about OmniRoute, models or speed.
     'Questions about your setup are not that question: say plainly that you run on free cloud models through OmniRoute, ' +
@@ -304,7 +304,7 @@ export function UltronPage() {
   const [setup, setSetup] = useState<SetupStep | null>(() =>
     onNativePhone() && !localStorage.getItem('ultron.setup') && !loadLink().address && !cloudNames(loadLink()).length ? 'start' : null,
   );
-  const [local, setLocal] = useState(false); // Gemma, on this phone, is answering
+  const [local, setLocal] = useState(false); // Edith brain, on this phone, is answering
   const closeSetup = () => (localStorage.setItem('ultron.setup', '1'), setSetup(null));
   // The tip pop-up. On the PC it shows itself once a day (tipDue); a phone only shows it when asked.
   const [support, setSupport] = useState(false);
@@ -1239,7 +1239,7 @@ export function UltronPage() {
       if (runId !== runIdRef.current) return;
       if (!isSynced() && !alone.length) {
         historyRef.current.pop();
-        say({ role: 'system', text: 'I need a brain first: link your PC, add a free AI key, or use Gemma on this phone.' });
+        say({ role: 'system', text: 'I need a brain first: link your PC, add a free AI key, or use Edith brain on this phone.' });
         setSetup('start');
         abortRef.current = null;
         return resume();
@@ -1365,10 +1365,10 @@ export function UltronPage() {
       // Phone without the PC: each of its brains in turn, until one answers.
       const reasons: string[] = [];
       for (const route of alone) {
-        setLocal(route.name === 'Gemma');
+        setLocal(route.name === 'Edith brain');
         try {
-          // Gemma gets the short rules and no worked example: every word costs it time.
-          const asked = route.name === 'Gemma' ? [{ role: 'system', content: systemPrompt(s, true) + looked + language }, ...historyRef.current.slice(-HISTORY_LIMIT)] : messages;
+          // Edith brain gets the short rules and no worked example: every word costs it time.
+          const asked = route.name === 'Edith brain' ? [{ role: 'system', content: systemPrompt(s, true) + looked + language }, ...historyRef.current.slice(-HISTORY_LIMIT)] : messages;
           for await (const delta of answer(route, asked, image, abort.signal)) {
             if (runId !== runIdRef.current) return;
             feed(delta);
@@ -1677,7 +1677,7 @@ export function UltronPage() {
     saveLink(l);
     void relink();
   };
-  // Gemma takes a while to load: start that now if it is the one that will answer.
+  // Edith brain takes a while to load: start that now if it is the one that will answer.
   useEffect(() => {
     if (link !== 'standalone' || setup || !onNativePhone()) return;
     const warm = () => void warmGemma(loadLink());

@@ -22,7 +22,7 @@ export function whenPilotReady(ready: () => void): () => void {
 }
 export const allowPilot = () => invoke('plugin:ultronpilot|allow').catch(() => undefined);
 
-/** The clouds that may drive, in your order. Gemma is too slow for it, so it never does. */
+/** The clouds that may drive, in your order. Edith brain is too slow for it, so it never does. */
 export const pilotRoutes = (link: PhoneLink, pc = pcKeys()) =>
   routes(link, pc, [], null, false, { temperature: 0, max_tokens: 400 }, true).flatMap((r) =>
     'url' in r ? [{ url: r.url, key: r.key, body: JSON.stringify(r.body) }] : [],

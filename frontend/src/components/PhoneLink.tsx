@@ -127,7 +127,7 @@ export function PhoneLinkSettings(p: {
       <p className="jv-hint">
         {clouds.length
           ? `Without the PC: ${clouds.join(', ')}${hasPcKeys ? ' (keys copied from your PC)' : ''}.`
-          : 'Without the PC, Edith needs a free AI key or Gemma on this phone.'}
+          : 'Without the PC, Edith needs a free AI key or Edith brain on this phone.'}
       </p>
     </>
   );
