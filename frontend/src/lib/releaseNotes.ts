@@ -15,7 +15,7 @@ export const NOTES: Notes[] = [
   {
     version: '1.0.11',
     items: [
-      ['Speak Italian', 'Choose Italiano in Settings, Voice and language, and Ultron listens and answers in Italian. Say “yes” and “no” in English for now.'],
+      ['Speak Italian', 'Choose Italiano in Settings, Voice and language, and Edith listens and answers in Italian. Say “yes” and “no” in English for now.'],
       ['A new icon', 'Look for the red orb on your home screen.'],
     ],
   },
@@ -28,37 +28,37 @@ export const NOTES: Notes[] = [
   {
     version: '1.0.9',
     items: [
-      ['Morning brief', 'Say “morning brief for” and your city once. Ultron tells you the day, the weather and the news, without an AI key.'],
+      ['Morning brief', 'Say “morning brief for” and your city once. Edith tells you the day, the weather and the news, without an AI key.'],
       ['In a routine', 'Say “when I wake up, volume 40 and morning brief”. After that, “good morning” does both.'],
     ],
   },
   {
     version: '1.0.8',
     items: [
-      ['Speak Spanish', 'Choose Español in Settings, Voice and language, and Ultron listens and answers in Spanish. Say “yes” and “no” in English for now.'],
-      ['Opening and holiday hours', 'Ask when a shop or place is open. Ultron looks it up on the web.'],
-      ['Gemma download', 'When the download is waiting for Wi-Fi, Ultron says so.'],
-      ['Pilot', 'Ultron notices by itself that you switched Pilot on in Android.'],
-      ['Clearer errors', 'When an AI provider doesn’t answer, Ultron says why.'],
+      ['Speak Spanish', 'Choose Español in Settings, Voice and language, and Edith listens and answers in Spanish. Say “yes” and “no” in English for now.'],
+      ['Opening and holiday hours', 'Ask when a shop or place is open. Edith looks it up on the web.'],
+      ['Gemma download', 'When the download is waiting for Wi-Fi, Edith says so.'],
+      ['Pilot', 'Edith notices by itself that you switched Pilot on in Android.'],
+      ['Clearer errors', 'When an AI provider doesn’t answer, Edith says why.'],
     ],
   },
   {
     version: '1.0.7',
     items: [
       ['Routines', 'One phrase does several things. Say “When I say movie time, volume 40 and open Netflix”. Then just say “Movie time”.'],
-      ['Teach Ultron a task', 'Say “Let me teach you to …” and do it once in any app. Ultron repeats it when you ask, without an AI. It asks before it sends, buys or deletes, and never learns passwords.'],
+      ['Teach Edith a task', 'Say “Let me teach you to …” and do it once in any app. Edith repeats it when you ask, without an AI. It asks before it sends, buys or deletes, and never learns passwords.'],
       ['Pilot with only a Google key', 'When Google’s first AI is overloaded, Pilot asks a second one.'],
       ['Clearer errors', 'Pilot says which error stopped it.'],
-      ['Fixed', 'Ultron no longer reads its own rules out loud.'],
+      ['Fixed', 'Edith no longer reads its own rules out loud.'],
     ],
   },
   {
     version: '1.0.6',
     items: [
-      ['Updates from inside the app', 'Ultron tells you when a new version is out and installs it when you say so. Look yourself in Settings, About and help.'],
+      ['Updates from inside the app', 'Edith tells you when a new version is out and installs it when you say so. Look yourself in Settings, About and help.'],
       ['New Settings', 'Every topic has its own page. Your AI keys are under AI and keys.'],
-      ['The voice you choose', 'Male or female now also applies when Ultron speaks with your phone’s own voices.'],
-      ['Your language', 'Ultron answers in the language you speak, English or Hindi.'],
+      ['The voice you choose', 'Male or female now also applies when Edith speaks with your phone’s own voices.'],
+      ['Your language', 'Edith answers in the language you speak, English or Hindi.'],
       ['Your own look', 'The neural orb is the default. Choose another in Settings, Look and theme, or say “humanoid mode” and “orb mode”.'],
       ['A quicker Pilot', 'It opens the app you name at once and no longer waits for a busy AI at every step. It also swipes through video feeds and does every part of a longer request.'],
       ['Fixed', 'The humanoid no longer stays black on phones short of memory, and the chat never claims it took a picture or sent a message.'],
@@ -80,13 +80,13 @@ export const NOTES: Notes[] = [
   {
     version: '1.0.2',
     items: [
-      ['Pilot', 'Tap the crosshair and say what to do. Ultron taps and types for you.'],
+      ['Pilot', 'Tap the crosshair and say what to do. Edith taps and types for you.'],
       ['Safer keys', 'Your AI keys are encrypted on the phone.'],
     ],
   },
   {
     version: '1.0.1',
-    items: [['Ultron on your phone', 'Talk, type or show it something with the camera. On its own, or linked to your PC.']],
+    items: [['Edith on your phone', 'Talk, type or show it something with the camera. On its own, or linked to your PC.']],
   },
 ];
 

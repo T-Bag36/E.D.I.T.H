@@ -1,5 +1,5 @@
 /**
- * A phone's link to the desktop Ultron: the Android app, or the web app the PC serves.
+ * A phone's link to the desktop Edith: the Android app, or the web app the PC serves.
  *
  * Synced: the PC answered at the saved Tailscale address with the pairing key,
  * so the phone uses the PC's brain, tools, voice and shared history.
@@ -115,7 +115,7 @@ export function saveLink(l: PhoneLink): void {
 let synced = false;
 export const isSynced = (): boolean => !onPhone() || synced;
 
-/** Prefix for Ultron API calls: '' on the PC and in the web app, the PC's address in the synced Android app. */
+/** Prefix for Edith API calls: '' on the PC and in the web app, the PC's address in the synced Android app. */
 export const hub = (): string => (onNativePhone() && synced ? loadLink().address : '');
 
 /** The local model set on the PC (OMNIROUTE_LOCAL_FALLBACK), else `fallback` (#520). */
@@ -249,7 +249,7 @@ export async function readQr(v: HTMLVideoElement): Promise<string> {
 
 // ------------------------------------------------------------------- cameras
 export const ALLOW_CAMERA = (): string =>
-  onWebPhone() ? 'Allow it for this page in your browser’s settings, then open the camera again.' : 'Allow it in Android Settings, Apps, Ultron, Permissions.';
+  onWebPhone() ? 'Allow it for this page in your browser’s settings, then open the camera again.' : 'Allow it in Android Settings, Apps, Edith, Permissions.';
 export type Cam = 'back' | 'front' | 'both';
 
 /** "open the front camera", "use both cameras", "flip the camera", "exit vision": which one, or null. */
