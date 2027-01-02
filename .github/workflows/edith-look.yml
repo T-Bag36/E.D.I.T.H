@@ -1,0 +1,42 @@
+name: Edith look
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply Edith look and wording
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          def sub(path, old, new):
+              p = pathlib.Path(path); p.write_text(p.read_text().replace(old, new))
+
+          # visible name, leaving the spoken wake word alone
+          wake = re.compile(r'wake|Say .{0,3}Ultron|say Ultron', re.I)
+          for p in [pathlib.Path('frontend/index.html'), *pathlib.Path('frontend/src').rglob('*.ts*')]:
+              if '.test.' in p.name: continue
+              old = p.read_text()
+              new = ''.join(l if wake.search(l) else re.sub(r'(?<!X-)(?<!Start )\bUltron\b', 'Edith', l) for l in old.splitlines(True))
+              if new != old: p.write_text(new)
+
+          # electric blue
+          page = 'frontend/src/pages/UltronPage.tsx'
+          sub(page, "accent: 'ultron'", "accent: 'neon'")
+          for old, new in [('#070203', '#02050b'), ('rgba(18,4,6,.42)', 'rgba(4,10,20,.42)'), ('#ffe8e4', '#e6f1ff'),
+                           ('#c49a95', '#95aeca'), ('#160405', '#041020')]:
+              sub(page, old, new)
+
+          # finish the build fix
+          sub('android/src-tauri/gen/android/app/build.gradle.kts', 'namespace = "com.edith.phone"', 'namespace = "com.ultron.phone"')
+          PY
+      - name: Save changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet && exit 0
+          git commit -am "Edith look and wording"
+          git push
