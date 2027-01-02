@@ -1,0 +1,93 @@
+name: Edith brain
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.EDITH_KEYSTORE }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore signing key
+        run: |
+          test -n "$KEY" || { echo "::error::Add the EDITH_KEYSTORE secret first"; exit 1; }
+          mkdir -p $HOME/.android
+          echo "$KEY" | tr -d ' \r\n' | base64 -d > $HOME/.android/debug.keystore
+          keytool -list -keystore $HOME/.android/debug.keystore -storepass android -alias androiddebugkey
+          echo "ANDROID_USER_HOME=$HOME/.android" >> $GITHUB_ENV
+      - name: Teach Edith her name
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          for n in 'skills phone echo routines teach commands notices'.split():
+              p = pathlib.Path(f'frontend/src/lib/{n}.ts'); s = p.read_text()
+              if 'edith' in s: continue
+              s = s.replace('ultron[\\s,.!]+', '(?:ultron|edith)[\\s,.!]+').replace('|ultron', '|ultron|edith').replace('(ultron|', '(ultron|edith|')
+              p.write_text(s)
+          p = pathlib.Path('frontend/src/pages/UltronPage.tsx'); s = p.read_text()
+          if '(edith|' not in s:
+              p.write_text(s.replace('/\\b(ultron|ultrons|', '/\\b(edith|ediths|edit h|ultron|ultrons|'))
+          for p in pathlib.Path('frontend/src').rglob('*.ts*'):
+              if '.test.' in p.name: continue
+              s = p.read_text()
+              if '“Ultron”' in s: p.write_text(s.replace('“Ultron”', '“Edith”'))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || { git commit -am "Answer to the name Edith"; git push; }
+      - name: Give Edith her own brain
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          k = pathlib.Path('android/src-tauri/gen/android/app/src/main/java/com/ultron/phone/BrainPlugin.kt')
+          s = k.read_text()
+          def sub(old, new):
+              global s
+              assert old in s, 'not found: ' + old
+              s = s.replace(old, new)
+          if 'qwen.litertlm' not in s:
+              sub('"gemma.litertlm"', '"qwen.litertlm"')
+              sub('visionBackend = b, ', '')
+              sub('Contents.of(args.system)', 'Contents.of(args.system + "\\n/no_think")')
+              sub('if (args.image.isNotEmpty()) add(Content.ImageBytes(Base64.decode(args.image, Base64.DEFAULT)))', '// this brain reads text only')
+              sub('text(args.onData, it.toString())', 'text(args.onData, it.toString().replace("<think>", "").replace("</think>", ""))')
+              sub('ram < 5_500_000_000', 'ram < 3_000_000_000')
+              sub('Gemma needs 3 GB of free space', 'Edith brain needs 1 GB of free space')
+              s = re.sub(r'const val MODEL_URL = ".*"', 'const val MODEL_URL = "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/8d42ab5f1db14cad987fac57aeb17d070f9e180d/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"', s)
+              s = re.sub(r'const val SIZE = .*', 'const val SIZE = 343_490_560L', s)
+              s = re.sub(r'const val SHA256 = ".*"', 'const val SHA256 = "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0"', s)
+              sub('// Gemma 4 E2B (Apache 2.0), text and pictures', '// Qwen3 0.6B (Apache 2.0), text only')
+              s = s.replace('"Gemma ', '"Edith brain ').replace('Gemma for Ultron', 'Edith brain')
+              k.write_text(s)
+          for p in pathlib.Path('frontend/src').rglob('*.ts*'):
+              if '.test.' in p.name: continue
+              old = p.read_text()
+              new = old.replace('Google’s Gemma', 'Qwen').replace("Google's Gemma", 'Qwen').replace('Google Gemma', 'Qwen')
+              new = re.sub(r'\b2\.5([ \u00a0])GB', r'350\1MB', new)
+              new = re.sub(r'\bGemma\b', 'Edith brain', new).replace('less than 6 GB of memory', 'very little memory')
+              if new != old: p.write_text(new)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || { git commit -am "Replace Gemma with Qwen3"; git push; }
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22.22}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: aarch64-linux-android}
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973"
+      - run: |
+          npm i -g npm@11.19.0
+          export NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973
+          cd frontend
+          npm ci
+          npm run build:tauri
+          cd ../android
+          ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDITH-Android-APK
+          path: android/src-tauri/gen/android/app/build/outputs/**/*.apk
+          if-no-files-found: error
