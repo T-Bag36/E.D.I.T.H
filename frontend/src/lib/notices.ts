@@ -8,8 +8,8 @@ type Notice = { key: string; app: string; who: string; text: string; code: boole
 type Ask = { do: 'read'; chats: boolean; from: string } | { do: 'reply'; to: string; text: string };
 
 // Not \W: that also strips Hindi letters.
-const START = /^[^\p{L}\p{M}\p{N}]*(?:(?:hey|ok|okay)\s+)?(?:ultron[\s,.!]+)?(?:(?:please|can you|could you)\s+)*/iu;
-const END = /(?:[\s,]+(?:please|ultron|sir))*[\s.!?।]*$/iu;
+const START = /^[^\p{L}\p{M}\p{N}]*(?:(?:hey|ok|okay)\s+)?(?:(?:ultron|edith)[\s,.!]+)?(?:(?:please|can you|could you)\s+)*/iu;
+const END = /(?:[\s,]+(?:please|ultron|edith|sir))*[\s.!?।]*$/iu;
 const WHAT = '(?:text )?(notifications?|messages?|texts)'; // not "text": "read the text" is for the camera
 const FROM = '(?: (?:from|on|in) (?:my )?(.{2,40}?))?';
 const READ: [RegExp, (m: RegExpMatchArray) => [string, string | undefined]][] = [

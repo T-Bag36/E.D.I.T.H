@@ -1509,11 +1509,11 @@ export function UltronPage() {
       if (said.length < 2 || /^(thank you\.?|you\.?|bye\.?|\.+)$/i.test(said)) return ignore('sounded like noise');
       if (settingsRef.current.wakeWord) {
         // ponytail: fuzzy list of how speech-to-text tends to mishear "Edith".
-        const WAKE = /\b(ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on)\b/i;
+        const WAKE = /\b(edith|ediths|edit h|ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on)\b/i;
         // Only the first question needs the wake word; follow-ups within
         // FOLLOW_UP_MS of Edith finishing a reply are heard directly.
         const awake = Date.now() < awakeRef.current;
-        if (!awake && !WAKE.test(said)) return ignore('no “Ultron” wake word — turn it off in Settings to talk freely');
+        if (!awake && !WAKE.test(said)) return ignore('no “Edith” wake word — turn it off in Settings to talk freely');
         if (!awake) orbBeat('wakeAt');
         said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?]?\\s*`, 'i'), '') || 'Yes?';
       }
@@ -2679,10 +2679,10 @@ export function UltronPage() {
               <span>Hands-free (start listening automatically without pressing Space)</span>
             </label>
             <label className="jv-check">
-              <Tip text="Only start listening when you say “Ultron”. Follow-up questions within 30 seconds don’t need it again.">
+              <Tip text="Only start listening when you say “Edith”. Follow-up questions within 30 seconds don’t need it again.">
                 <input type="checkbox" checked={settings.wakeWord} onChange={(e) => update({ wakeWord: e.target.checked })} />
               </Tip>
-              <span>Say “Ultron” to start (follow-ups within 30 s don’t need it)</span>
+              <span>Say “Edith” to start (follow-ups within 30 s don’t need it)</span>
             </label>
 
             <fieldset>

@@ -37,7 +37,7 @@ export function isBargeIn(heard: string, speaking: string): boolean {
 
 /** Saying just one of these while Edith is thinking or speaking stops it. */
 export const STOP_WORDS =
-  /^\s*(ok(ay)?\s+)?((ultron|ultron)\s+)?(stop|wait|hold on|enough|shut up|quiet|ruko|bas|chup)\b[\s.!,]*(ultron|ultron|please)?[\s.!]*$/i;
+  /^\s*(ok(ay)?\s+)?((ultron|edith|ultron|edith)\s+)?(stop|wait|hold on|enough|shut up|quiet|ruko|bas|chup)\b[\s.!,]*(ultron|edith|ultron|edith|please)?[\s.!]*$/i;
 
 /**
  * Whether live recognition text should cut Edith off now. Stop words work
