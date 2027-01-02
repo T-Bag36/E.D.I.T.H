@@ -1,0 +1,58 @@
+name: Edith build
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.EDITH_KEYSTORE }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore signing key
+        run: |
+          test -n "$KEY" || { echo "::error::Add the EDITH_KEYSTORE secret first"; exit 1; }
+          mkdir -p $HOME/.android
+          echo "$KEY" | tr -d ' \r\n' | base64 -d > $HOME/.android/debug.keystore
+          keytool -list -keystore $HOME/.android/debug.keystore -storepass android -alias androiddebugkey
+          echo "ANDROID_USER_HOME=$HOME/.android" >> $GITHUB_ENV
+      - name: Teach Edith her name
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          for n in 'skills phone echo routines teach commands notices'.split():
+              p = pathlib.Path(f'frontend/src/lib/{n}.ts'); s = p.read_text()
+              if 'edith' in s: continue
+              s = s.replace('ultron[\\s,.!]+', '(?:ultron|edith)[\\s,.!]+').replace('|ultron', '|ultron|edith').replace('(ultron|', '(ultron|edith|')
+              p.write_text(s)
+          p = pathlib.Path('frontend/src/pages/UltronPage.tsx'); s = p.read_text()
+          if '(edith|' not in s:
+              p.write_text(s.replace('/\\b(ultron|ultrons|', '/\\b(edith|ediths|edit h|ultron|ultrons|'))
+          for p in pathlib.Path('frontend/src').rglob('*.ts*'):
+              if '.test.' in p.name: continue
+              s = p.read_text()
+              if '“Ultron”' in s: p.write_text(s.replace('“Ultron”', '“Edith”'))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || { git commit -am "Answer to the name Edith"; git push; }
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22.22}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: aarch64-linux-android}
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973"
+      - run: |
+          npm i -g npm@11.19.0
+          export NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973
+          cd frontend
+          npm ci
+          npm run build:tauri
+          cd ../android
+          ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDITH-Android-APK
+          path: android/src-tauri/gen/android/app/build/outputs/**/*.apk
+          if-no-files-found: error
